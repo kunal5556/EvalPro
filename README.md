@@ -6,6 +6,26 @@ scheduled timer based exams, and view their results and performance history.
 
 ---
 
+## Table of Contents
+
+1. [Description](#description)
+2. [Features](#features)
+3. [Technologies Used](#technologies-used)
+4. [Python Packages and Why They Are Needed](#python-packages-and-why-they-are-needed)
+5. [Database Design Overview](#database-design-overview)
+6. [SQL Concepts Used](#sql-concepts-used)
+7. [Folder Structure](#folder-structure)
+8. [Explanation of Every File](#explanation-of-every-file)
+9. [Installation Steps](#installation-steps)
+10. [Database Setup Steps](#database-setup-steps)
+11. [Configuration Steps](#configuration-steps)
+12. [How to Run](#how-to-run)
+13. [Project Workflow](#project-workflow)
+14. [Deployment](#deployment)
+15. [Assumptions Made](#assumptions-made)
+
+---
+
 ## Description
 
 The project replaces a paper based classroom test with an online one. The admin
@@ -57,6 +77,21 @@ SQL and are visible in the project.
 
 ---
 
+## Python Packages and Why They Are Needed
+
+| Package | Version | Why it is needed |
+|---------|---------|------------------|
+| `Flask` | 3.1.3 | Web framework, routing, sessions and Jinja2 templating |
+| `Werkzeug` | 3.1.8 | Password hashing (`generate_password_hash`, `check_password_hash`) |
+| `mysql-connector-python` | 26.7.0 | MySQL driver, installs on Windows without a C compiler |
+| `python-dotenv` | 1.2.1 | Loads the database and session settings from the `.env` file |
+| `gunicorn` | 26.0.0 | Production WSGI server used by the hosting platform |
+
+Bootstrap 5 is loaded from a CDN, so an internet connection is needed for the styling
+to appear.
+
+---
+
 ## Database Design Overview
 
 Eight tables are used.
@@ -101,15 +136,22 @@ Eight tables are used.
 ## Folder Structure
 
 ```
-oes/
+EvalPro/
 ├── app.py
+├── wsgi.py
 ├── config.py
 ├── db.py
+├── init_db.py
 ├── requirements.txt
+├── package.json
 ├── Procfile
+├── render.yaml
 ├── runtime.txt
-├── README.md
+├── .python-version
+├── .env.example
 ├── .gitignore
+├── DEPLOYMENT.md
+├── README.md
 │
 ├── database/
 │   ├── schema.sql
@@ -221,7 +263,13 @@ and `timer.js` (the exam countdown that auto submits at zero).
 ## Installation Steps
 
 1. Install Python 3 and MySQL Server.
-2. Open a terminal in the `oes` folder.
+2. Clone the repository and open its folder:
+
+   ```
+   git clone https://github.com/kunal5556/EvalPro.git
+   cd EvalPro
+   ```
+
 3. (Optional but recommended) create a virtual environment:
 
    ```
@@ -239,7 +287,7 @@ and `timer.js` (the exam countdown that auto submits at zero).
 
 ## Database Setup Steps
 
-Run the four SQL files in this order from the `oes` folder:
+Run the four SQL files in this order from the `EvalPro` folder:
 
 ```
 mysql -u root -p < database/schema.sql
@@ -252,10 +300,12 @@ mysql -u root -p < database/procedures.sql
 sample subjects, `views.sql` creates the two views, and `procedures.sql` creates the
 two stored procedures.
 
-Default admin login:
+The admin account is defined in `database/seed.sql`. Before running that file, replace the
+username and the password hash in it with your own. To generate a hash:
 
-- Username: `admin`
-- Password: `admin123`
+```
+python -c "from werkzeug.security import generate_password_hash as h; print(h('your-password'))"
+```
 
 ---
 
@@ -317,20 +367,6 @@ set FLASK_DEBUG=1
 
 ---
 
-## Dependencies
-
-| Package | Version | Why it is needed |
-|---------|---------|------------------|
-| Flask | 3.1.3 | Web framework and Jinja2 templating |
-| Werkzeug | 3.1.8 | Password hashing (`generate_password_hash`, `check_password_hash`) |
-| mysql-connector-python | 26.7.0 | MySQL driver, installs on Windows without a C compiler |
-| gunicorn | 26.0.0 | Production WSGI server used by the hosting platform |
-
-Bootstrap 5 is loaded from a CDN, so an internet connection is needed for the styling
-to appear.
-
----
-
 ## Deployment
 
 ### Netlify, GitHub Pages and Vercel static hosting will not work
@@ -355,7 +391,7 @@ web app and a MySQL database.
 2. Clone the repository and install the requirements:
 
    ```
-   git clone https://github.com/Deepanshugangwal009/EvalPro.git
+   git clone https://github.com/kunal5556/EvalPro.git
    cd EvalPro
    pip install --user -r requirements.txt
    ```
