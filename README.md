@@ -4,6 +4,8 @@ A web based online examination system built with Python, Flask and MySQL. An adm
 manages subjects, exams and the question bank, while students register, attempt
 scheduled timer based exams, and view their results and performance history.
 
+**Live demo:** <https://evalpro-sa6o.onrender.com> (free hosting, so the first visit after a quiet period can take about a minute)
+
 ---
 
 ## Table of Contents
