@@ -92,7 +92,8 @@ Not suitable: Netlify and Vercel (no persistent Python server + no MySQL).
      ```
    - *Static files*: URL `/static/` → Directory `/home/yourname/EvalPro/static/`
 8. **Reload** the web app and open `https://yourname.pythonanywhere.com`.
-9. **Test:** log in at `/admin/login` as `admin` / `admin123`, **change that
+9. **Test:** log in at `/admin/login` with the admin account set in
+   `database/seed.sql`, **change that
    password immediately**, create a subject → an exam → questions, then register a
    student, take the exam, and check `/result/...` and `/admin/reports`
    (the reports page proves the views and stored procedure are working).
@@ -134,7 +135,7 @@ Not suitable: Netlify and Vercel (no persistent Python server + no MySQL).
 - Create the database (PythonAnywhere: via the Databases tab; Aiven: `defaultdb`
   already exists).
 - Run `python init_db.py` **once**. Nothing in the app creates tables at runtime.
-- Change the seeded `admin` / `admin123` login straight after the first deploy —
+- Change the admin login seeded from `database/seed.sql` straight after the first deploy —
   that hash is committed in `database/seed.sql`.
 
 ## Troubleshooting
