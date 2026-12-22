@@ -231,7 +231,7 @@ EvalPro/
 | File | Purpose |
 |------|---------|
 | `schema.sql` | Creates `oes_db` and all eight tables with keys and constraints |
-| `seed.sql` | Inserts the default admin account and sample subjects |
+| `seed.sql` | Inserts the sample subjects |
 | `views.sql` | Creates `student_performance_view` and `exam_statistics_view` |
 | `procedures.sql` | Creates `sp_generate_result` and `sp_subject_report` |
 
@@ -296,16 +296,18 @@ mysql -u root -p < database/views.sql
 mysql -u root -p < database/procedures.sql
 ```
 
-`schema.sql` creates the database and tables, `seed.sql` adds the default admin and
-sample subjects, `views.sql` creates the two views, and `procedures.sql` creates the
+`schema.sql` creates the database and tables, `seed.sql` adds the sample subjects, `views.sql` creates the two views, and `procedures.sql` creates the
 two stored procedures.
 
-The admin account is defined in `database/seed.sql`. Before running that file, replace the
-username and the password hash in it with your own. To generate a hash:
+The admin login is never stored in this repository. Copy `.env.example` to `.env`, set
+`ADMIN_USERNAME` and `ADMIN_PASSWORD` there, then run:
 
 ```
-python -c "from werkzeug.security import generate_password_hash as h; print(h('your-password'))"
+python init_db.py
 ```
+
+This applies the same four SQL files and creates the admin account with a hashed password.
+To change the password later, update `.env` and run it again.
 
 ---
 
@@ -322,6 +324,8 @@ development default, so a normal local setup needs no changes at all.
 | `MYSQL_PASSWORD` | *(empty)* | Password for that user |
 | `MYSQL_DATABASE` | `oes_db` | Database name |
 | `SECRET_KEY` | development value | Signs the session cookie |
+| `ADMIN_USERNAME` | *(empty)* | Admin login name created by `init_db.py` |
+| `ADMIN_PASSWORD` | *(empty)* | Admin password, stored only as a hash |
 | `FLASK_DEBUG` | `0` | Set to `1` for auto-reload while developing |
 | `PORT` | `5000` | Port the server listens on |
 
@@ -407,7 +411,8 @@ web app and a MySQL database.
    ```
 
    `seed.sql`, `views.sql` and `procedures.sql` also begin with `USE oes_db;`, so strip
-   that line the same way with `tail -n +2`.
+   that line the same way with `tail -n +2`. Then set `ADMIN_USERNAME` and
+   `ADMIN_PASSWORD` in `.env` and run `python init_db.py` to create the admin account.
 5. Open the **Web** tab, add a new manual-configuration Flask app, and point the WSGI
    file at `app.py` so it imports `app`.
 6. In the Web tab's environment variables, set `MYSQL_HOST`, `MYSQL_USER`,
@@ -447,4 +452,4 @@ service dashboard.
 - A subject cannot be deleted while exams reference it, an exam cannot be deleted once
   students have attempted it, and a question cannot be deleted once it is part of a
   submitted exam.
-- Admin accounts are created through `seed.sql`, not through the application.
+- The admin account is created by `init_db.py` from the `.env` file, not through the application.

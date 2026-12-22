@@ -70,6 +70,8 @@ Not suitable: Netlify and Vercel (no persistent Python server + no MySQL).
    MYSQL_DATABASE=yourname$oes_db
    MYSQL_SSL=0
    SESSION_COOKIE_SECURE=1
+   ADMIN_USERNAME=<choose an admin username>
+   ADMIN_PASSWORD=<choose a strong password>
    ```
 6. **Create the schema, views, procedures and seed data:**
    ```bash
@@ -92,9 +94,8 @@ Not suitable: Netlify and Vercel (no persistent Python server + no MySQL).
      ```
    - *Static files*: URL `/static/` → Directory `/home/yourname/EvalPro/static/`
 8. **Reload** the web app and open `https://yourname.pythonanywhere.com`.
-9. **Test:** log in at `/admin/login` with the admin account set in
-   `database/seed.sql`, **change that
-   password immediately**, create a subject → an exam → questions, then register a
+9. **Test:** log in at `/admin/login` with the `ADMIN_USERNAME` and
+   `ADMIN_PASSWORD` you set in `.env`, create a subject → an exam → questions, then register a
    student, take the exam, and check `/result/...` and `/admin/reports`
    (the reports page proves the views and stored procedure are working).
 
@@ -106,6 +107,8 @@ Not suitable: Netlify and Vercel (no persistent Python server + no MySQL).
    ```bash
    set DATABASE_URL=mysql://user:password@host:port/defaultdb
    set MYSQL_SSL=1
+   set ADMIN_USERNAME=your-admin-name
+   set ADMIN_PASSWORD=your-strong-password
    python init_db.py
    ```
    (on Windows PowerShell use `$env:DATABASE_URL = "..."`)
@@ -127,6 +130,7 @@ Not suitable: Netlify and Vercel (no persistent Python server + no MySQL).
 | `MYSQL_SSL_CA` | optional path to the provider's CA certificate |
 | `MYSQL_POOL_SIZE` | connection pool size (default 3) |
 | `SESSION_COOKIE_SECURE` | `1` when served over HTTPS |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | admin login created by `init_db.py`; only needed while running that script |
 | `PASS_PERCENTAGE` | pass mark, default 40 |
 | `FLASK_DEBUG` | keep `0` in production |
 
@@ -135,8 +139,8 @@ Not suitable: Netlify and Vercel (no persistent Python server + no MySQL).
 - Create the database (PythonAnywhere: via the Databases tab; Aiven: `defaultdb`
   already exists).
 - Run `python init_db.py` **once**. Nothing in the app creates tables at runtime.
-- Change the admin login seeded from `database/seed.sql` straight after the first deploy —
-  that hash is committed in `database/seed.sql`.
+- Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in your private `.env` before running it.
+  The admin login is never committed to the repository.
 
 ## Troubleshooting
 

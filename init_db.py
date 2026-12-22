@@ -3,6 +3,7 @@ import re
 import sys
 
 import mysql.connector
+from werkzeug.security import generate_password_hash
 
 import db
 from config import Config
@@ -80,6 +81,28 @@ def run_sql_file(connection, file_name):
         cursor.close()
 
 
+def create_admin(connection):
+    username = os.environ.get("ADMIN_USERNAME", "").strip()
+    password = os.environ.get("ADMIN_PASSWORD", "")
+    if not username or not password:
+        print("No admin account created. Set ADMIN_USERNAME and ADMIN_PASSWORD in .env and run this again.")
+        return False
+
+    password_hash = generate_password_hash(password)
+    cursor = connection.cursor()
+    try:
+        cursor.execute(
+            "INSERT INTO admins (username, password) VALUES (%s, %s) "
+            "ON DUPLICATE KEY UPDATE password = %s",
+            (username, password_hash, password_hash),
+        )
+        connection.commit()
+    finally:
+        cursor.close()
+    print("Admin account ready: %s" % username)
+    return True
+
+
 def main():
     create_database_if_possible()
 
@@ -87,12 +110,12 @@ def main():
     try:
         for file_name in SQL_FILES:
             run_sql_file(connection, file_name)
+        create_admin(connection)
     finally:
         connection.close()
 
     print("")
     print("Database setup finished for '%s' on %s." % (Config.MYSQL_DATABASE, Config.MYSQL_HOST))
-    print("Default admin login: admin / admin123 - change it immediately.")
 
 
 if __name__ == "__main__":
